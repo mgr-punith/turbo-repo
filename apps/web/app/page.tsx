@@ -1,103 +1,84 @@
-import Image, { type ImageProps } from "next/image";
-import { Button } from "@repo/ui/button";
-import styles from "./page.module.css";
-import {client} from "@repo/db/client"
+import { client } from "@repo/db/client";
 
-type Props = Omit<ImageProps, "src"> & {
-  srcLight: string;
-  srcDark: string;
-};
-
-const ThemeImage = (props: Props) => {
-  const { srcLight, srcDark, ...rest } = props;
+export default async function Home() {
+  const users = await client.user.findMany();
 
   return (
-    <>
-      <Image {...rest} src={srcLight} className="imgLight" />
-      <Image {...rest} src={srcDark} className="imgDark" />
-    </>
-  );
-};
+    <main style={s.main}>
+      <h1 style={s.heading}>
+        Users <span style={s.badge}>{users.length}</span>
+      </h1>
 
-export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <ThemeImage
-          className={styles.logo}
-          srcLight="turborepo-dark.svg"
-          srcDark="turborepo-light.svg"
-          alt="Turborepo logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>apps/web/app/page.tsx</code>
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+      {users.length === 0 && <p style={s.empty}>No users found.</p>}
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new/clone?demo-description=Learn+to+implement+a+monorepo+with+a+two+Next.js+sites+that+has+installed+three+local+packages.&demo-image=%2F%2Fimages.ctfassets.net%2Fe5382hct74si%2F4K8ZISWAzJ8X1504ca0zmC%2F0b21a1c6246add355e55816278ef54bc%2FBasic.png&demo-title=Monorepo+with+Turborepo&demo-url=https%3A%2F%2Fexamples-basic-web.vercel.sh%2F&from=templates&project-name=Monorepo+with+Turborepo&repository-name=monorepo-turborepo&repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fturborepo%2Ftree%2Fmain%2Fexamples%2Fbasic&root-directory=apps%2Fdocs&skippable-integrations=1&teamSlug=vercel&utm_source=create-turbo"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://turborepo.dev/docs?utm_source"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
-        <Button appName="web" className={styles.secondary}>
-          Open alert
-        </Button>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://vercel.com/templates?search=turborepo&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://turborepo.dev?utm_source=create-turbo"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to turborepo.dev →
-        </a>
-      </footer>
-    </div>
+      <div style={s.list}>
+        {users.map((user) => (
+          <div key={user.id} style={s.card}>
+            <div style={s.avatar}>
+              {user.username?.[0]?.toUpperCase() ?? "?"}
+            </div>
+            <div>
+              <p style={s.username}>{user.username}</p>
+              <p style={s.id}>{user.id}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </main>
   );
 }
+
+const s = {
+  main: {
+    minHeight: "100vh",
+    background: "#0f0f0f",
+    padding: "48px 32px",
+    fontFamily: "sans-serif",
+    color: "#fff",
+  },
+  heading: {
+    fontSize: "1.8rem",
+    fontWeight: 700,
+    marginBottom: "24px",
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+  },
+  badge: {
+    fontSize: "0.9rem",
+    background: "#6366f1",
+    padding: "2px 10px",
+    borderRadius: "999px",
+    fontWeight: 500,
+  },
+  list: {
+    display: "flex",
+    flexDirection: "column" as const,
+    gap: "12px",
+    maxWidth: "560px",
+  },
+  card: {
+    display: "flex",
+    alignItems: "center",
+    gap: "16px",
+    background: "#1a1a1a",
+    border: "1px solid #2a2a2a",
+    borderRadius: "12px",
+    padding: "16px 20px",
+  },
+  avatar: {
+    width: "42px",
+    height: "42px",
+    borderRadius: "50%",
+    background: "#6366f1",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: "1.1rem",
+    fontWeight: 700,
+    flexShrink: 0,
+  },
+  username: { margin: 0, fontSize: "1rem", fontWeight: 600 },
+  id: { margin: "4px 0 0", fontSize: "0.72rem", color: "#555" },
+  empty: { color: "#555" },
+} as const;
